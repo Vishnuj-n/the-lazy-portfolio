@@ -17,8 +17,8 @@ jobs:
   process-intake:
     name: Process Issue Intake
     environment: Production
-    # Safest Multi-Layer Owner Security Gate
-    if: github.event.issue.author_association == 'OWNER' && github.actor == github.repository_owner
+    # Safest Multi-Layer Owner Security Gate + explicit 'intake' label filter
+    if: github.event.issue.author_association == 'OWNER' && github.actor == github.repository_owner && contains(github.event.issue.labels.*.name, 'intake')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
