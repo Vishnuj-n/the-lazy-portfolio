@@ -5,6 +5,7 @@ import SiteNav from '../components/SiteNav.vue';
 import TechStack from '../components/TechStack.vue';
 import TierOneProjects from '../components/TierOneProjects.vue';
 import TierTwoProjects from '../components/TierTwoProjects.vue';
+import LiveDeployments from '../components/LiveDeployments.vue';
 import CertificationGrid from '../components/CertificationGrid.vue';
 import WorkExperience from '../components/WorkExperience.vue';
 import EducationSection from '../components/EducationSection.vue';
@@ -58,6 +59,10 @@ const tierTwoProjects = computed(() => {
   }));
   return [...base, ...placeholders];
 });
+
+const liveProjects = computed(() =>
+  projects.value.filter((project) => Boolean(project.liveUrl || project.links?.live)),
+);
 </script>
 
 <template>
@@ -142,6 +147,7 @@ const tierTwoProjects = computed(() => {
       <TechStack :extra-categories="extraStack" />
       <TierOneProjects :projects="tierOneProjects" />
       <TierTwoProjects :projects="tierTwoProjects" />
+      <LiveDeployments :projects="liveProjects" />
       <CertificationGrid :certifications="certifications" />
       <ContactSection />
     </main>

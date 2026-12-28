@@ -72,6 +72,7 @@
     "links": {
       "live": "https://git-show-seven.vercel.app"
     },
+    "liveUrl": "https://git-show-seven.vercel.app",
     "repositoryUrl": "https://github.com/Vishnuj-n/Git-Show",
     "stars": 0,
     "forks": 0,
