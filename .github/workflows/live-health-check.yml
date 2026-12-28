@@ -1,0 +1,29 @@
+name: Live Deployment Health Check
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: live-health-check
+  cancel-in-progress: true
+
+jobs:
+  ping-live-deployments:
+    name: Ping live deployment URLs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check live deployments
+        run: node scripts/check-live-links.js
