@@ -24,6 +24,7 @@
     "build:offline": "vite build",
     "preview": "vite preview",
     "check-hardcoded": "node scripts/check-hardcoded-details.js",
+    "check-live": "node scripts/check-live-links.js",
     "check-pat": "node scripts/check-pat.js",
     "check-paths": "node scripts/check-hardcoded-paths.js"
   },

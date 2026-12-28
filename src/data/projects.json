@@ -46,6 +46,51 @@
     "pushedAt": "2026-08-31T10:44:28Z"
   },
   {
+    "repoName": "orderproof-mcp",
+    "title": "Twiggy Genie",
+    "summary": "Authenticated food-ordering agent over a 120-restaurant, 3,000-dish dataset with a Streamable HTTP MCP server, dietary checks, Hinglish edits, and preview-bound checkout.",
+    "category": "AI Applications & MCP Systems",
+    "date": "2026-12",
+    "tier": 1,
+    "priority": 99,
+    "techStack": [
+      "Python",
+      "FastAPI",
+      "React",
+      "TypeScript",
+      "MCP",
+      "PostgreSQL",
+      "Supabase Auth",
+      "Docker",
+      "Azure Container Apps"
+    ],
+    "highlights": [
+      "Built a Streamable HTTP MCP server (/mcp, 9 tools) and shared Commerce API (/api/*) for end-to-end food ordering built for India AI Open.",
+      "Enforced dietary, allergen, spending-limit, single-restaurant, >INR 2,000 second-approval, and preview-bound checkout rules deterministically in server code.",
+      "Added untrusted catalog text sanitization before LLM prompts and Hinglish cart-editing support with an evaluated 35-intent harness.",
+      "Deployed live on Azure Container Apps with React UI, Supabase Auth, Docker/GHCR publishing, and PostgreSQL persistence."
+    ],
+    "links": {
+      "live": "https://orderproof-mcp.mangosea-19860b83.centralindia.azurecontainerapps.io/"
+    },
+    "liveUrl": "https://orderproof-mcp.mangosea-19860b83.centralindia.azurecontainerapps.io/",
+    "repositoryUrl": "https://github.com/Vishnuj-n/orderproof-mcp",
+    "stars": 0,
+    "forks": 0,
+    "license": null,
+    "languages": {
+      "Python": 399089,
+      "TypeScript": 34970,
+      "CSS": 15455,
+      "PowerShell": 6268,
+      "Dockerfile": 1170,
+      "HTML": 686
+    },
+    "createdAt": "2026-12-22T13:07:38Z",
+    "updatedAt": "2026-12-22T13:49:47Z",
+    "pushedAt": "2026-12-27T17:16:38Z"
+  },
+  {
     "repoName": "git-show",
     "title": "Git Show",
     "summary": "Multi-agent GitHub repository assistant featuring specialized agent hierarchies, cryptographic confirmation gates, and AST repository outlines.",
@@ -72,6 +117,7 @@
     "links": {
       "live": "https://git-show-seven.vercel.app"
     },
+    "liveUrl": "https://git-show-seven.vercel.app",
     "repositoryUrl": "https://github.com/Vishnuj-n/Git-Show",
     "stars": 0,
     "forks": 0,

@@ -6,6 +6,7 @@ import { test, expect } from 'vitest';
 import {
   fetchPortfolioData,
   githubHeaders,
+  normalizeLiveUrl,
   resolveMediaUrls,
   resolveUsername,
   validateManifest,
@@ -201,5 +202,50 @@ test('resolves relative media paths into absolute raw GitHub content URLs', () =
   assert.equal(resolved.thumbnail, 'https://raw.githubusercontent.com/Vishnuj-n/the-lazy-portfolio/main/assets/dev.png');
   assert.equal(resolved.gallery[0], 'https://raw.githubusercontent.com/Vishnuj-n/the-lazy-portfolio/main/assets/issue.png');
   assert.equal(resolved.gallery[1], 'https://example.com/external.png');
+});
+
+test('normalizes live URLs and captures repo.homepage as fallback liveUrl', async () => {
+  assert.equal(normalizeLiveUrl(' https://example.com/app '), 'https://example.com/app');
+  assert.equal(normalizeLiveUrl('javascript:alert(1)'), null);
+  assert.equal(normalizeLiveUrl(''), null);
+  assert.equal(normalizeLiveUrl(null), null);
+
+  const repos = [
+    repo('homepage-only', { homepage: 'https://homepage.example.com' }),
+    repo('manifest-wins', { homepage: 'https://fallback.example.com' }),
+    repo('no-live', { homepage: '' }),
+  ];
+  const manifests = {
+    'homepage-only': manifest({ title: 'Homepage Only' }),
+    'manifest-wins': manifest({ title: 'Manifest Wins', links: { live: 'https://explicit.example.com' } }),
+    'no-live': manifest({ title: 'No Live' }),
+  };
+
+  const fetchImpl = async (url) => {
+    if (url.includes('/users/')) return response(repos);
+    if (url.includes('/contents/')) {
+      const name = url.match(/repos\/owner\/([^/]+)/)[1];
+      return response({
+        type: 'file',
+        encoding: 'base64',
+        content: Buffer.from(JSON.stringify(manifests[name])).toString('base64'),
+      });
+    }
+    if (url.endsWith('/languages')) return response({});
+    throw new Error(`Unexpected URL: ${url}`);
+  };
+
+  const projects = await fetchPortfolioData({
+    username: 'owner',
+    fetchImpl,
+    write: false,
+    logger: { warn() {} },
+    localProjectsMap: new Map(),
+  });
+
+  const byRepo = Object.fromEntries(projects.map((p) => [p.repoName, p]));
+  assert.equal(byRepo['homepage-only'].liveUrl, 'https://homepage.example.com/');
+  assert.equal(byRepo['manifest-wins'].liveUrl, 'https://explicit.example.com/');
+  assert.equal(byRepo['no-live'].liveUrl, undefined);
 });
 

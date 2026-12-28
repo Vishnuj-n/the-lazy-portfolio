@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'vitest';
+import { buildRedirects, generateRedirectsFiles } from '../scripts/generate-redirects.js';
+
+test('buildRedirects extracts valid live URLs, falls back to links.live, and skips reserved/invalid entries', () => {
+  const redirects = buildRedirects([
+    { repoName: 'order_mcp', title: 'Order MCP', liveUrl: 'https://order-mcp.azurecontainerapps.io' },
+    { repoName: 'git-show', title: 'Git Show', links: { live: 'https://git-show-seven.vercel.app' } },
+    { repoName: 'project', title: 'Reserved', liveUrl: 'https://reserved.example.com' },
+    { repoName: 'bad-url', title: 'Bad URL', liveUrl: 'javascript:alert(1)' },
+    { repoName: 'no-live', title: 'No Live' },
+    { repoName: 'ORDER_MCP', title: 'Duplicate', liveUrl: 'https://duplicate.example.com' },
+  ]);
+
+  assert.deepEqual(redirects, [
+    { slug: 'git-show', target: 'https://git-show-seven.vercel.app/', title: 'Git Show' },
+    { slug: 'order_mcp', target: 'https://order-mcp.azurecontainerapps.io/', title: 'Order MCP' },
+  ]);
+});
+
+test('generateRedirectsFiles writes _redirects, vercel.json, and static HTML fallbacks', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'portfolio-redirects-'));
+  const projectsPath = join(dir, 'projects.json');
+  const outDir = join(dir, 'dist');
+
+  await writeFile(projectsPath, JSON.stringify([
+    { repoName: 'order_mcp', title: 'Order MCP', liveUrl: 'https://order-mcp.example.com/api' },
+    { repoName: 'studyloop', title: 'StudyLoop', links: { live: 'https://studyloop.example.com' } },
+  ]));
+
+  try {
+    const generated = await generateRedirectsFiles({ projectsPath, outDir });
+    assert.equal(generated.length, 2);
+
+    const netlify = await readFile(join(outDir, '_redirects'), 'utf8');
+    assert.ok(netlify.includes('/order_mcp https://order-mcp.example.com/api 302'));
+    assert.ok(netlify.includes('/studyloop https://studyloop.example.com/ 302'));
+
+    const vercel = JSON.parse(await readFile(join(outDir, 'vercel.json'), 'utf8'));
+    assert.deepEqual(vercel.redirects, [
+      { source: '/order_mcp', destination: 'https://order-mcp.example.com/api', permanent: false },
+      { source: '/studyloop', destination: 'https://studyloop.example.com/', permanent: false },
+    ]);
+
+    const fallbackHtml = await readFile(join(outDir, 'order_mcp', 'index.html'), 'utf8');
+    assert.ok(fallbackHtml.includes('http-equiv="refresh"'));
+    assert.ok(fallbackHtml.includes('window.location.replace("https://order-mcp.example.com/api")'));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

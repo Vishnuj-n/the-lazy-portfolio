@@ -166,6 +166,19 @@ export function resolveMediaUrls(media, username, repoName, branch = 'main') {
   return resolved;
 }
 
+export function normalizeLiveUrl(value) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchManifest(repo, username, options) {
   const { fetchImpl, headers, logger, localProjects = new Map() } = options;
   const owner = encodeURIComponent(username);
@@ -188,11 +201,15 @@ async function fetchManifest(repo, username, options) {
   if (cleanManifest.media) {
     cleanManifest.media = resolveMediaUrls(cleanManifest.media, username, repo.name, repo.default_branch || 'main');
   }
+  const liveUrl = normalizeLiveUrl(cleanManifest.links?.live)
+    || normalizeLiveUrl(cleanManifest.liveUrl)
+    || normalizeLiveUrl(repo.homepage);
 
   return {
     ...cleanManifest,
     repoName: repo.name,
     repositoryUrl: repo.html_url,
+    ...(liveUrl ? { liveUrl } : {}),
     stars: repo.stargazers_count,
     forks: repo.forks_count,
     license: repo.license?.spdx_id ?? repo.license?.name ?? null,
@@ -316,10 +333,13 @@ export async function fetchPortfolioData({
     if (cleanManifest.media) {
       cleanManifest.media = resolveMediaUrls(cleanManifest.media, username, localManifest.repoName, 'main');
     }
+    const liveUrl = normalizeLiveUrl(cleanManifest.links?.live)
+      || normalizeLiveUrl(cleanManifest.liveUrl);
     projects.push({
       ...cleanManifest,
       repoName: localManifest.repoName,
       repositoryUrl: `https://github.com/${username}/${localManifest.repoName}`,
+      ...(liveUrl ? { liveUrl } : {}),
       stars: 0,
       forks: 0,
       license: null,
