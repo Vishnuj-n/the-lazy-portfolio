@@ -15,7 +15,6 @@ function portfolioRedirectsPlugin() {
     async closeBundle() {
       await generateRedirectsFiles({
         projectsPath: path.resolve(__dirname, './src/data/projects.json'),
-        outDir: path.resolve(__dirname, './dist'),
         vercelConfigPath: path.resolve(__dirname, './vercel.json'),
       });
     },
