@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'vitest';
@@ -21,10 +21,11 @@ test('buildRedirects extracts valid live URLs, falls back to links.live, and ski
   ]);
 });
 
-test('generateRedirectsFiles writes _redirects, vercel.json, and static HTML fallbacks', async () => {
+test('generateRedirectsFiles writes root vercel.json and static HTML fallbacks without dist/_redirects or dist/vercel.json', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'portfolio-redirects-'));
   const projectsPath = join(dir, 'projects.json');
   const outDir = join(dir, 'dist');
+  const vercelConfigPath = join(dir, 'vercel.json');
 
   await writeFile(projectsPath, JSON.stringify([
     { repoName: 'order_mcp', title: 'Order MCP', liveUrl: 'https://order-mcp.example.com/api' },
@@ -32,17 +33,17 @@ test('generateRedirectsFiles writes _redirects, vercel.json, and static HTML fal
   ]));
 
   try {
-    const generated = await generateRedirectsFiles({ projectsPath, outDir });
+    const generated = await generateRedirectsFiles({ projectsPath, outDir, vercelConfigPath });
     assert.equal(generated.length, 2);
 
-    const netlify = await readFile(join(outDir, '_redirects'), 'utf8');
-    assert.ok(netlify.includes('/order_mcp https://order-mcp.example.com/api 302'));
-    assert.ok(netlify.includes('/studyloop https://studyloop.example.com/ 302'));
+    await assert.rejects(() => access(join(outDir, '_redirects')));
+    await assert.rejects(() => access(join(outDir, 'vercel.json')));
 
-    const vercel = JSON.parse(await readFile(join(outDir, 'vercel.json'), 'utf8'));
+    const vercel = JSON.parse(await readFile(vercelConfigPath, 'utf8'));
+    assert.equal(vercel.$schema, 'https://openapi.vercel.sh/vercel.json');
     assert.deepEqual(vercel.redirects, [
-      { source: '/order_mcp', destination: 'https://order-mcp.example.com/api', permanent: false },
-      { source: '/studyloop', destination: 'https://studyloop.example.com/', permanent: false },
+      { source: '/order_mcp', destination: 'https://order-mcp.example.com/api', statusCode: 302 },
+      { source: '/studyloop', destination: 'https://studyloop.example.com/', statusCode: 302 },
     ]);
 
     const fallbackHtml = await readFile(join(outDir, 'order_mcp', 'index.html'), 'utf8');

@@ -38,6 +38,9 @@ jobs:
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
         run: node scripts/parse-issue.js
 
+      - name: Sync root vercel.json redirects
+        run: node scripts/generate-redirects.js
+
       - name: Create Pull Request
         id: cpr
         uses: peter-evans/create-pull-request@v6

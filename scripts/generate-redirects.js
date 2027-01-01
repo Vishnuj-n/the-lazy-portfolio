@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -360,28 +360,25 @@ function buildFallbackHtml(slug, target, title) {
 export async function generateRedirectsFiles({
   projectsPath = resolve('src/data/projects.json'),
   outDir = resolve('dist'),
+  vercelConfigPath = resolve('vercel.json'),
 } = {}) {
   const raw = await readFile(projectsPath, 'utf8');
   const projects = JSON.parse(raw);
   const redirects = buildRedirects(Array.isArray(projects) ? projects : []);
 
   await mkdir(outDir, { recursive: true });
-
-  const netlifyLines = redirects.map(({ slug, target }) => `/${slug} ${target} 302`);
-  await writeFile(
-    join(outDir, '_redirects'),
-    netlifyLines.length > 0 ? `${netlifyLines.join('\n')}\n` : '',
-    'utf8',
-  );
+  await rm(join(outDir, '_redirects'), { force: true });
+  await rm(join(outDir, 'vercel.json'), { force: true });
 
   const vercelConfig = {
+    $schema: 'https://openapi.vercel.sh/vercel.json',
     redirects: redirects.map(({ slug, target }) => ({
       source: `/${slug}`,
       destination: target,
-      permanent: false,
+      statusCode: 302,
     })),
   };
-  await writeFile(join(outDir, 'vercel.json'), `${JSON.stringify(vercelConfig, null, 2)}\n`, 'utf8');
+  await writeFile(vercelConfigPath, `${JSON.stringify(vercelConfig, null, 2)}\n`, 'utf8');
 
   for (const { slug, target, title } of redirects) {
     const slugDir = join(outDir, slug);
@@ -395,7 +392,7 @@ export async function generateRedirectsFiles({
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const redirects = await generateRedirectsFiles();
-    console.log(`Generated ${redirects.length} redirect rule${redirects.length === 1 ? '' : 's'} in dist/`);
+    console.log(`Generated ${redirects.length} redirect rule${redirects.length === 1 ? '' : 's'} in vercel.json and dist/`);
   } catch (error) {
     console.error(error);
     process.exitCode = 1;

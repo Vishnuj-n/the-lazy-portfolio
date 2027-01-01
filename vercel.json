@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/git-show",
+      "destination": "https://git-show-seven.vercel.app/",
+      "statusCode": 302
+    },
+    {
+      "source": "/orderproof-mcp",
+      "destination": "https://orderproof-mcp.mangosea-19860b83.centralindia.azurecontainerapps.io/",
+      "statusCode": 302
+    },
+    {
+      "source": "/studyloop",
+      "destination": "https://studyloop-landing.vercel.app/",
+      "statusCode": 302
+    },
+    {
+      "source": "/the-lazy-portfolio",
+      "destination": "https://the-lazy-portfolio.vercel.app/",
+      "statusCode": 302
+    },
+    {
+      "source": "/walletos",
+      "destination": "https://walletos-admin.vercel.app/",
+      "statusCode": 302
+    }
+  ]
+}
