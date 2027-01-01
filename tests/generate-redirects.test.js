@@ -47,9 +47,14 @@ test('generateRedirectsFiles writes _redirects, vercel.json, and static HTML fal
 
     const fallbackHtml = await readFile(join(outDir, 'order_mcp', 'index.html'), 'utf8');
     assert.ok(fallbackHtml.includes('http-equiv="refresh"'));
+    assert.ok(fallbackHtml.includes('rel="dns-prefetch" href="https://order-mcp.example.com"'));
+    assert.ok(fallbackHtml.includes('rel="preconnect" href="https://order-mcp.example.com"'));
     assert.ok(fallbackHtml.includes('window.location.replace("https://order-mcp.example.com/api")'));
     assert.ok(fallbackHtml.includes('#080808'));
     assert.ok(fallbackHtml.includes('#c8f542'));
+    assert.ok(fallbackHtml.includes('Open App'));
+    assert.ok(fallbackHtml.includes('Back to Portfolio'));
+    assert.ok(fallbackHtml.includes('Waking server'));
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
